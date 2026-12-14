@@ -1,0 +1,114 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>My Task Management System</h1>
+
+    <input type="text" id="task" placeholder="Enter your task">
+
+    <button onclick="addTask()">Add Task</button>
+
+    <h2>My Tasks</h2>
+    <ul id="taskList"></ul>
+
+    <script>
+        async function addTask() {
+
+            const title = document.getElementById('task').value;
+
+            if (title.trim() === '') {
+                alert('Please enter a task');
+                return;
+            }
+
+            try {
+                const response = await fetch('/add-task', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ title: title })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Task could not be added');
+                }
+
+                document.getElementById('task').value = '';
+                loadTasks();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function loadTasks() {
+
+            const response = await fetch('/tasks');
+            const tasks = await response.json();
+
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+
+            tasks.forEach(task => {
+
+                const li = document.createElement('li');
+                
+const input = document.createElement('input');
+input.value = task.title;
+
+const editBtn = document.createElement('button');
+editBtn.textContent = 'Update';
+
+editBtn.onclick = async function() {
+    if (input.value.trim() === '') {
+        alert('Enter a task name');
+        return;
+    }
+
+    await fetch('/update-task/' + task._id, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            title: input.value
+        })
+    });
+
+    loadTasks();
+};
+
+li.appendChild(input);
+li.appendChild(editBtn);
+
+
+                const btn = document.createElement('button');
+                btn.textContent = 'Delete';
+
+                btn.onclick = async function() {
+
+                    await fetch('/delete-task/' + task._id, {
+                        method: 'DELETE'
+                    });
+
+                    loadTasks();
+                };
+
+                li.appendChild(btn);
+                list.appendChild(li);
+            });
+        }
+
+        loadTasks();
+    </script>
+
+</body>
+</html>
+
